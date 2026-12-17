@@ -156,7 +156,17 @@ export interface DrawerInstance<T = unknown> extends OverlayInstance<T> {
   update(options: Partial<DrawerOptions<T>>): this
 }
 
+export type LoadingEffect = 'spinner' | 'bounce' | 'glow' | 'jelly' | 'cassette' | 'flip' | 'water' | 'blocks' | 'radar' | 'bloom' | 'rocket'
+
+export interface LoadingCloseOptions {
+  /** Skip the completion sequence on cancellation or failure. */
+  complete?: boolean
+}
+
 export interface LoadingOptions {
+  effect?: LoadingEffect
+  /** Percentage for glow, cassette, flip, water and bloom (0–100). Use null for indeterminate loading. */
+  progress?: number | null
   text?: string
   icon?: string | Element | null
   maskColor?: string | null
@@ -165,8 +175,8 @@ export interface LoadingOptions {
 
 export interface LoadingInstance {
   readonly closed: Promise<void>
-  update(options: Pick<LoadingOptions, 'text' | 'icon' | 'maskColor'> | string): this
-  close(): Promise<void>
+  update(options: Pick<LoadingOptions, 'text' | 'icon' | 'maskColor' | 'effect' | 'progress'> | string): this
+  close(options?: LoadingCloseOptions): Promise<void>
 }
 
 export const ZtMessage: ZtNoticeApi
@@ -176,5 +186,5 @@ export const ZtDialog: { open<T = unknown>(options?: DialogOptions<T>): DialogIn
 export const ZtDrawer: { open<T = unknown>(options?: DrawerOptions<T>): DrawerInstance<T> }
 export const ZtLoading: {
   open(options?: LoadingOptions | string): LoadingInstance
-  close(): Promise<void>
+  close(options?: LoadingCloseOptions): Promise<void>
 }

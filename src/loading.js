@@ -1,6 +1,7 @@
 import { createFocusManager } from './core/focus-manager.js'
 import { enterLayer, isTopLayer, leaveLayer, subscribeLayerChanges } from './core/layer-manager.js'
 import { createLoadingContrast } from './core/loading-contrast.js'
+import { createLoadingEffect } from './core/loading-effect.js'
 import { lockBody, unlockBody } from './core/scroll-lock.js'
 
 const DEFAULT_TEXT = '正在加载…'
@@ -34,6 +35,7 @@ function open(input) {
   const focusedLoading = [...controllers].find(controller => controller.layer.contains(document.activeElement))
   // A replacement must return focus past any outgoing Loading that will be removed.
   const returnFocus = focusedLoading ? focusedLoading.returnFocus : document.activeElement
+  if (current?.completing) current.finish()
   const model = { text: DEFAULT_TEXT, ...incoming }
   const id = Symbol('zt-loading')
   const layer = document.createElement('div')
@@ -58,6 +60,8 @@ function open(input) {
   panel.append(indicator, text)
   layer.append(panel)
 
+  let effect
+  let renderedEffect
   let renderedIcon = Symbol('unrendered')
   let renderedMask = Symbol('unrendered')
   let enterFrame
@@ -68,7 +72,7 @@ function open(input) {
   const focus = createFocusManager({ id, panel: () => panel })
   const contrast = createLoadingContrast(layer)
   const controller = {
-    id, layer, panel, returnFocus, closing: false, instance: undefined,
+    id, layer, panel, returnFocus, finish, closing: false, completing: false, instance: undefined,
     focus() {
       if (!controller.closing && layer.isConnected && isTopLayer(id)) focus.focus()
     }
@@ -78,11 +82,22 @@ function open(input) {
     if (renderedMask !== model.maskColor) {
       renderedMask = model.maskColor
       layer.style.backgroundColor = typeof model.maskColor === 'string' ? model.maskColor : ''
+      contrast.refresh()
     }
-    contrast.refresh()
-    text.textContent = model.text ?? DEFAULT_TEXT
-    text.hidden = !text.textContent
-    panel.setAttribute('aria-label', text.textContent || DEFAULT_TEXT)
+    const label = model.text ?? DEFAULT_TEXT
+    if (text.textContent !== label || !panel.hasAttribute('aria-label')) {
+      text.textContent = label
+      text.hidden = !text.textContent
+      panel.setAttribute('aria-label', text.textContent || DEFAULT_TEXT)
+    }
+    if (renderedEffect !== model.effect) {
+      effect?.destroy()
+      renderedEffect = model.effect
+      effect = createLoadingEffect(indicator, model.effect, model.progress)
+      spinner.hidden = icon.hidden = Boolean(effect)
+    } else {
+      effect?.update(model.progress)
+    }
     if (renderedIcon === model.icon) return
     renderedIcon = model.icon
     icon.textContent = ''
@@ -114,6 +129,7 @@ function open(input) {
     removed = true
     cancelAnimationFrame(enterFrame)
     clearTimeout(closeTimer)
+    effect?.destroy()
     contrast.destroy()
     layer.removeEventListener('transitionend', onTransitionEnd)
     document.removeEventListener('keydown', keydown, true)
@@ -130,18 +146,31 @@ function open(input) {
     if (event.target === layer && event.propertyName === 'opacity') finish()
   }
 
+  function leave() {
+    controller.completing = false
+    layer.classList.add('zt-loading-layer--leaving')
+    const duration = Math.max(0, ...getComputedStyle(layer).transitionDuration.split(',').map(value => (
+      parseFloat(value) * (value.trim().endsWith('ms') ? 1 : 1000)
+    )))
+    if (duration === 0) finish()
+    else {
+      layer.addEventListener('transitionend', onTransitionEnd)
+      closeTimer = setTimeout(finish, duration + 50)
+    }
+  }
+
   const instance = {
     closed,
     update(partial) {
       if (controller.closing || removed) return instance
       const next = normalizeInput(partial)
-      for (const key of ['text', 'icon', 'maskColor']) {
+      for (const key of ['text', 'icon', 'maskColor', 'effect', 'progress']) {
         if (Object.prototype.hasOwnProperty.call(next, key)) model[key] = next[key]
       }
       render()
       return instance
     },
-    close() {
+    close(options) {
       if (controller.closing || removed) return closed
       controller.closing = true
       cancelAnimationFrame(enterFrame)
@@ -149,15 +178,11 @@ function open(input) {
         finish()
         return closed
       }
-      layer.classList.add('zt-loading-layer--leaving')
-      const duration = Math.max(0, ...getComputedStyle(layer).transitionDuration.split(',').map(value => (
-        parseFloat(value) * (value.trim().endsWith('ms') ? 1 : 1000)
-      )))
-      if (duration === 0) finish()
-      else {
-        layer.addEventListener('transitionend', onTransitionEnd)
-        closeTimer = setTimeout(finish, duration + 50)
-      }
+      const delay = effect && options?.complete !== false && isTopLayer(id) ? effect.complete() : 0
+      if (delay) {
+        controller.completing = true
+        closeTimer = setTimeout(leave, delay)
+      } else leave()
       return closed
     }
   }
@@ -185,5 +210,5 @@ function open(input) {
 
 export const ZtLoading = {
   open,
-  close() { return current ? current.instance.close() : Promise.resolve() }
+  close(options) { return current ? current.instance.close(options) : Promise.resolve() }
 }

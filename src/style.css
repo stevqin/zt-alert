@@ -726,10 +726,16 @@
 .zt-loading-layer--leaving .zt-loading { transform: translateY(4px) scale(0.98); transition-duration: 160ms; }
 .zt-loading-layer--underneath { pointer-events: none; }
 .zt-loading__indicator { position: relative; display: grid; place-items: center; flex: 0 0 50px; width: 50px; height: 50px; pointer-events: none; }
+.zt-loading__indicator[data-effect] { flex: none; width: min(160px, 42vh); height: auto; max-width: 100%; }
+.zt-loading__indicator.zt-loading__indicator--wide { width: min(216px, 63vh); }
+.zt-loading__art { display: block; width: 100%; height: auto; min-width: 0; }
 .zt-loading__spinner { position: absolute; inset: 0; box-sizing: border-box; border: 3px solid #dbe6ff; border-top-color: var(--zt-accent); border-radius: 50%; animation: zt-spin 900ms linear infinite; }
 .zt-loading__icon { display: grid; place-items: center; width: 30px; height: 30px; overflow: hidden; }
 .zt-loading__icon > * { display: block; width: 100%; height: 100%; object-fit: contain; }
 .zt-loading__text { min-width: 0; max-width: 100%; margin: 0; color: var(--zt-loading-text-color, #334155); overflow-wrap: anywhere; white-space: pre-line; text-align: center; }
+.zt-loading__indicator[data-effect] + .zt-loading__text {
+  text-shadow: 0 0 2px var(--zt-loading-halo), 0 0 4px var(--zt-loading-halo), 0 0 7px var(--zt-loading-halo);
+}
 .zt-loading [hidden] { display: none; }
 
 @media (max-width: 540px) {

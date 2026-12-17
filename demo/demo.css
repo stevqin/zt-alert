@@ -105,3 +105,21 @@ h1 { margin: 0; font-size: 30px; line-height: 1.2; font-weight: 680; letter-spac
   .demo-result { grid-template-columns: 1fr; gap: 6px; }
   .demo-form__summary { grid-template-columns: 1fr; }
 }
+
+.effect-gallery { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; }
+.effect-gallery button {
+  min-width: 0;
+  padding: 8px 6px 14px;
+  color: #35404c;
+  background: #fff;
+  border: 1px solid #d8dfe9;
+  border-radius: 12px;
+  font: 600 13px/1.5 var(--zt-font);
+  cursor: pointer;
+}
+.effect-gallery canvas { display: block; width: 100%; max-width: 160px; margin: 0 auto 4px; }
+.effect-gallery button:hover,
+.effect-gallery button:focus-visible { outline: 2px solid #245edb; outline-offset: 2px; }
+@media (max-width: 700px) {
+  .effect-gallery { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

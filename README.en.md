@@ -36,7 +36,7 @@ Open [http://127.0.0.1:4179/demo/](http://127.0.0.1:4179/demo/). The demo uses p
 | Notification | System notices, completed exports, inventory warnings, and sync errors; stacked cards; title and content combinations |
 | MessageBox | Four status icons, no icon, and custom images; regular and destructive confirmation; name input; asynchronous loading; timed dismissal; buttonless messages; custom content and multiple action values |
 | Dialog / Drawer | Dialogs, drawers, panel loading, nested overlays, Dialog fullscreen switching, and fullscreen layouts on narrow screens |
-| Loading | Default spinner, custom icons, text updates, light and dark masks, and dynamic mask changes |
+| Loading | Spinner, ten animated effects, progress updates, custom icons, and adaptive mask contrast |
 
 ### Motion and layout
 
@@ -442,14 +442,44 @@ try {
 
 You can also use `ZtLoading.open('Loading…')` or close the current instance with `ZtLoading.close()`.
 
+```js
+const loading = ZtLoading.open({ effect: 'water', text: 'Uploading…', progress: 0 })
+try {
+  await uploadFile(percent => loading.update({ progress: percent }))
+  await loading.update('Uploaded').close()
+} catch (error) {
+  await loading.close({ complete: false })
+  throw error
+}
+```
+
+Omit `progress` when the task has no percentage. Each drop raises the water a little, leaving room for the final fill. The flip display cycles through LOAD. A visible effect plays its finale on `close()` before fading out. On failure or cancellation, pass `{ complete: false }` to either close method to skip the finale. Reduced motion uses a static illustration and skips the finale.
+
 | Option | Default and behavior |
 | --- | --- |
 | `text` | `'正在加载…'`, rendered as plain text; an empty string hides the text |
+| `effect` | Defaults to `'spinner'`. Only the spinner displays a custom icon. See the table below for all ten effects |
+| `progress` | Percentage from 0 to 100. Use `null` to clear it. Reaching 100 keeps the overlay open until explicitly closed |
 | `icon` | Default spinner; accepts an image URL or DOM Element; `null` restores the default icon |
 | `maskColor` | `rgba(20, 24, 32, 0.2)`; accepts CSS colors with transparency; `null` restores the CSS theme color |
 | `zIndex` | Minimum `6000`; configure when first opening |
 
-- **Live updates**: Use `loading.update({ text, icon, maskColor })` or `loading.update('New text')` without replaying the entrance. DOM icons are cloned, leaving their original nodes in place.
+All ten effects use the spinner’s translucent mask and blur unless you override the mask color. Each can loop without progress data.
+
+| Effect | `effect` | With `progress` |
+| --- | --- | --- |
+| Bouncing dots | `bounce` | Continues looping |
+| Glowing dial | `glow` | Tracks progress along the dial and shows a percentage |
+| Jelly | `jelly` | Continues looping |
+| Cassette | `cassette` | Changes reel sizes and moves the slider |
+| Split-flap display | `flip` | Flips to the new percentage |
+| Water globe | `water` | Adjusts the water level and shows a percentage |
+| Building blocks | `blocks` | Continues looping |
+| Radar | `radar` | Continues looping |
+| Bloom | `bloom` | Opens petals and shows a percentage in the center |
+| Rocket | `rocket` | Continues looping |
+
+- **Live updates**: Use `loading.update({ text, icon, maskColor, effect, progress })` or `loading.update('New text')` without replaying the entrance. DOM icons are cloned, leaving their original nodes in place.
 - **Text contrast**: Chooses dark gray or soft white based on the mask composited over solid `html` / `body` backgrounds. It recalculates when page themes, mask colors, or system color schemes change. Background images, gradients, video, and local content are not sampled; use a more opaque mask on these pages.
 - **Interaction and closing**: Locks scrolling and keyboard focus. It does not dismiss automatically or close on Esc or mask clicks. Both `close()` and `closed` can wait for the full exit.
 - **Instance reuse**: Calling `open()` while an active Loading exists updates and returns that instance. Coordinate concurrent tasks in your application before closing; there is no built-in request counter. Closed instances do not affect subsequently opened ones.

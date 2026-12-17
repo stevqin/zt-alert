@@ -36,7 +36,7 @@ npm run dev
 | Notification | 系统通知、导出完成、库存提醒、同步异常；多通知堆叠；标题和内容组合 |
 | MessageBox | 四种状态图标、无图标、自定义图片；普通与危险确认；名称输入；异步加载；定时关闭；无按钮提示；自定义内容与多按钮返回值 |
 | Dialog / Drawer | 对话框与抽屉、正文加载、嵌套浮层；Dialog 全屏切换；窄屏下全屏展示 |
-| Loading | 默认圆环、自定义图标、加载文案更新、深浅遮罩及遮罩动态切换 |
+| Loading | 默认圆环、十款加载动效、进度更新、自定义图标、深浅遮罩及动态切换 |
 
 ### 动效与排版
 
@@ -430,14 +430,44 @@ try {
 
 也可使用 `ZtLoading.open('正在加载…')`，或通过 `ZtLoading.close()` 关闭当前实例。
 
+```js
+const loading = ZtLoading.open({ effect: 'water', text: '正在上传…', progress: 0 })
+try {
+  await uploadFile(percent => loading.update({ progress: percent }))
+  await loading.update('上传完成').close()
+} catch (error) {
+  await loading.close({ complete: false })
+  throw error
+}
+```
+
+不知道实际进度时可省略 `progress`。水球随水滴逐步上涨并保留空隙，翻页牌循环翻动 LOAD 字样。调用 `close()` 时，可见的动效会先播放收尾动画再淡出，此时水球才会注满。失败或取消时，实例和全局的 `close({ complete: false })` 都能跳过收尾。系统开启减少动态效果后使用静态图形并跳过收尾。
+
 | 选项 | 默认值与说明 |
 | --- | --- |
 | `text` | `'正在加载…'`，按纯文本显示；空字符串隐藏文字 |
+| `effect` | 默认 `'spinner'` 圆环，其他选项见下表。自定义图标仅在圆环模式显示 |
+| `progress` | 使用 0 到 100 的百分比，传 `null` 恢复无进度模式。达到 100 后仍需显式关闭 |
 | `icon` | 默认旋转圆环；支持图片地址或 DOM Element；`null` 恢复默认图标 |
 | `maskColor` | `rgba(20, 24, 32, 0.2)`；支持 CSS 颜色与透明度；`null` 恢复 CSS 主题色 |
 | `zIndex` | 最低 `6000`，在首次打开时配置 |
 
-- **动态更新**：`loading.update({ text, icon, maskColor })` 或 `loading.update('新文案')` 更新当前内容，不重播入场动画。DOM 图标使用副本，不移动原节点。
+十款动效共用默认圆环的半透明遮罩和背景模糊。可按需设置 `maskColor`。每款都支持无进度循环播放。
+
+| 动效 | `effect` | 传入 `progress` 时 |
+| --- | --- | --- |
+| 弹跳三点 | `bounce` | 保持循环 |
+| 流光圆环 | `glow` | 光点沿刻度移动，显示百分比 |
+| 果冻吞球 | `jelly` | 保持循环 |
+| 磁带缓冲 | `cassette` | 磁带卷径和滑块随进度变化 |
+| 机械翻页 | `flip` | 翻牌显示百分比 |
+| 水滴注满 | `water` | 水位随进度上涨，显示百分比 |
+| 积木拼合 | `blocks` | 保持循环 |
+| 雷达扫描 | `radar` | 保持循环 |
+| 花瓣绽放 | `bloom` | 花瓣逐片打开，花心显示百分比 |
+| 火箭发射 | `rocket` | 保持循环 |
+
+- **动态更新**：`loading.update({ text, icon, maskColor, effect, progress })` 或 `loading.update('新文案')` 更新当前内容，不重播入场动画。DOM 图标使用副本，不移动原节点。
 - **文字对比度**：根据遮罩与 `html` / `body` 纯色背景叠加后的亮度，在深灰和柔白中选择更清晰的文字颜色；页面主题、遮罩及系统深浅主题变化时重新计算。背景图片、渐变、视频及局部内容不参与采样，这类页面可选用不透明度较高的遮罩。
 - **交互与关闭**：全屏加载会锁定滚动和键盘焦点，不自动关闭，也不响应 Esc 或遮罩点击。`close()` 和 `closed` 均可等待完整退场。
 - **实例复用**：已有活动 Loading 时，再次 `open()` 会更新并返回同一实例；并发任务应由调用方汇总完成后关闭，不内置请求计数。已关闭实例不会影响后来打开的新实例。

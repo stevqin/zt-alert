@@ -18,6 +18,14 @@ const loadingClosed: Promise<void> = loading.closed
 const loadingClose: Promise<void> = loading.close()
 const closeCurrentLoading: Promise<void> = ZtLoading.close()
 ZtLoading.open('正在加载')
+ZtLoading.open({ effect: 'water', progress: 25 }).update({ effect: 'flip', progress: null }).close({ complete: false })
+ZtLoading.close({ complete: false })
+loading.update({ effect: 'bounce' }).update({ effect: 'glow', progress: 42 })
+loading.update({ effect: 'cassette' }).update({ effect: 'blocks' }).update({ effect: 'bloom' })
+// @ts-expect-error Unknown effects are not part of the public API.
+loading.update({ effect: 'unknown' })
+// @ts-expect-error Progress is numeric.
+loading.update({ progress: '20%' })
 // @ts-expect-error Text must be a string, not HTML or a DOM node.
 ZtLoading.open({ text: document.createElement('div') })
 // @ts-expect-error Icons are image URLs or DOM elements.

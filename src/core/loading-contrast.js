@@ -45,6 +45,7 @@ export function createLoadingContrast(layer) {
       ? LIGHT.color : DARK.color
     if (layer.style.getPropertyValue('--zt-loading-text-color') !== color) {
       layer.style.setProperty('--zt-loading-text-color', color)
+      layer.style.setProperty('--zt-loading-halo', color === DARK.color ? '#ffffffd9' : '#101827d9')
     }
   }
 

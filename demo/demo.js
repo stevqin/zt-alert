@@ -1,3 +1,4 @@
+import { loadingArt } from '../src/core/loading-art.js'
 import { ZtDialog, ZtDrawer, ZtLoading, ZtMessage, ZtMessageBox, ZtNotification } from '../src/index.js'
 
 function reportForm(container) {
@@ -71,7 +72,47 @@ async function previewLoading(options, next) {
   }
 }
 
+const loadingText = {
+  bounce: '正在连接…',
+  glow: '正在下载…',
+  jelly: '正在整理文件…',
+  cassette: '正在缓冲…',
+  flip: '正在导出报表…',
+  water: '正在同步数据…',
+  blocks: '正在组装模块…',
+  radar: '正在搜索设备…',
+  bloom: '正在生成预览…',
+  rocket: '正在启动工作台…'
+}
+
+async function previewEffect(effect, measured) {
+  const loading = ZtLoading.open({ effect, text: loadingText[effect], progress: measured ? 0 : null })
+  for (const progress of [12, 27, 46, 61, 73, 82, 94]) {
+    await new Promise(resolve => setTimeout(resolve, 480))
+    if (measured) loading.update({ progress })
+  }
+  await loading.update('已完成').close()
+}
+
+for (const button of document.querySelectorAll('.effect-gallery button')) {
+  const { effect } = button.dataset
+  const { draw, width = 200, height = 200, measured } = loadingArt[effect]
+  const canvas = document.createElement('canvas')
+  canvas.width = 320
+  canvas.height = 224
+  canvas.setAttribute('aria-hidden', 'true')
+  const c = canvas.getContext('2d')
+  if (c) {
+    c.translate((canvas.width - width) / 2, (canvas.height - height) / 2)
+    const time = effect === 'blocks' ? 1.48 : effect === 'bounce' ? .72 : .36
+    draw(c, time, 0, .62, .62, 1)
+    button.prepend(canvas)
+  }
+  button.addEventListener('click', () => previewEffect(effect, measured))
+}
+
 const actions = {
+  'loading-water-auto': () => previewEffect('water', false),
   loading: () => previewLoading({ text: '正在读取报表…' }),
   'loading-dark': () => previewLoading({ text: '正在读取报表…', maskColor: 'rgba(20, 24, 32, 0.76)' }),
   'loading-light': () => previewLoading({ text: '正在读取报表…', maskColor: 'rgba(241, 245, 249, 0.86)' }),
