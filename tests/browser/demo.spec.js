@@ -33,7 +33,7 @@ test('demo exposes all six APIs as working controls without console errors', asy
 test('Loading demo shows custom icons and live text updates', async ({ page }) => {
   await page.goto('/demo/')
   await page.getByRole('button', { name: '图标与文字', exact: true }).click()
-  await expect(page.locator('.zt-loading__icon img')).toHaveAttribute('src', '/demo/assets/zt-mark.svg')
+  await expect.poll(() => page.locator('.zt-loading__icon img').evaluate(image => image.naturalWidth)).toBeGreaterThan(0)
   await expect(page.locator('.zt-loading').getByRole('status')).toHaveText('正在同步库存数据…')
   await expect(page.locator('.zt-loading-layer')).toHaveCount(0)
   await page.getByRole('button', { name: '更新加载内容', exact: true }).click()

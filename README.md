@@ -6,7 +6,7 @@
 
 统一的圆角面板、柔和阴影、半透明背景、弹性动效与状态图标，让轻提示、操作确认和复杂业务浮层保持一致的视觉体验。提供 TypeScript 类型声明，支持桌面端与移动端。
 
-[更新日志](./CHANGELOG.md) · [演示页源码](./demo/) · [类型定义](./types/index.d.ts) · [MIT 许可证](./LICENSE)
+[在线演示](https://stevqin.github.io/zt-alert/) · [Loading 动效](https://stevqin.github.io/zt-alert/#loading-heading) · [更新日志](./CHANGELOG.md) · [演示页源码](./demo/) · [类型定义](./types/index.d.ts) · [MIT 许可证](./LICENSE)
 
 ## 组件与使用场景
 

@@ -6,7 +6,7 @@ A lightweight browser feedback library with zero runtime dependencies. It provid
 
 Rounded panels, soft shadows, translucent surfaces, spring motion, and animated status icons give brief feedback and complex overlays a consistent appearance. Includes TypeScript declarations and supports desktop and mobile layouts.
 
-[Changelog](./CHANGELOG.md) · [Demo source](./demo/) · [Type definitions](./types/index.d.ts) · [MIT license](./LICENSE)
+[Live demo](https://stevqin.github.io/zt-alert/) · [Loading effects](https://stevqin.github.io/zt-alert/#loading-heading) · [Changelog](./CHANGELOG.md) · [Demo source](./demo/) · [Type definitions](./types/index.d.ts) · [MIT license](./LICENSE)
 
 ## Components and use cases
 

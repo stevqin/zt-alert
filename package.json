@@ -36,6 +36,7 @@
   ],
   "scripts": {
     "build": "node scripts/build.js",
+    "build:demo": "node scripts/build-demo.js",
     "capture": "node scripts/capture-demo.js",
     "dev": "node scripts/serve.js",
     "test:unit": "node --test tests/unit/*.test.js",

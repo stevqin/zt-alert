@@ -1,6 +1,8 @@
 import { loadingArt } from '../src/core/loading-art.js'
 import { ZtDialog, ZtDrawer, ZtLoading, ZtMessage, ZtMessageBox, ZtNotification } from '../src/index.js'
 
+const demoIcon = './assets/zt-mark.svg'
+
 function reportForm(container) {
   container.innerHTML = `
     <form class="demo-form">
@@ -120,10 +122,10 @@ const actions = {
     { text: '正在读取数据…', maskColor: 'rgba(241, 245, 249, 0.86)' },
     { text: '正在生成报表…', maskColor: 'rgba(20, 24, 32, 0.76)' }
   ),
-  'loading-custom': () => previewLoading({ icon: '/demo/assets/zt-mark.svg', text: '正在同步库存数据…' }),
+  'loading-custom': () => previewLoading({ icon: demoIcon, text: '正在同步库存数据…' }),
   'loading-update': () => previewLoading(
     { text: '正在读取数据…' },
-    { icon: '/demo/assets/zt-mark.svg', text: '正在生成报表…' }
+    { icon: demoIcon, text: '正在生成报表…' }
   ),
   'message-success': () => ZtMessage.success('报表保存成功'),
   'message-warning': () => ZtMessage.warning('仍有 3 项数据待确认'),
@@ -172,7 +174,7 @@ const actions = {
   'box-error': () => previewBox(boxStatuses[2]),
   'box-info': () => previewBox(boxStatuses[3]),
   'box-no-icon': () => previewBox({ title: '报表已保存', text: '下次打开时将恢复当前的筛选条件。' }),
-  'box-custom-icon': () => previewBox({ title: '欢迎回来', text: '你的工作台已准备就绪。', icon: '/demo/assets/zt-mark.svg' }),
+  'box-custom-icon': () => previewBox({ title: '欢迎回来', text: '你的工作台已准备就绪。', icon: demoIcon }),
   'box-sequence': async () => {
     for (const [index, status] of boxStatuses.entries()) {
       const result = await previewBox({
