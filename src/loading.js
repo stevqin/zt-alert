@@ -62,6 +62,7 @@ function open(input) {
 
   let effect
   let renderedEffect
+  let renderedSize
   let renderedIcon = Symbol('unrendered')
   let renderedMask = Symbol('unrendered')
   let enterFrame
@@ -79,6 +80,11 @@ function open(input) {
   }
 
   function render() {
+    if (renderedSize !== model.size) {
+      renderedSize = model.size
+      const size = Number.isFinite(model.size) && model.size > 0 ? model.size + 'px' : ''
+      indicator.style.setProperty('--zt-loading-size', size)
+    }
     if (renderedMask !== model.maskColor) {
       renderedMask = model.maskColor
       layer.style.backgroundColor = typeof model.maskColor === 'string' ? model.maskColor : ''
@@ -164,7 +170,7 @@ function open(input) {
     update(partial) {
       if (controller.closing || removed) return instance
       const next = normalizeInput(partial)
-      for (const key of ['text', 'icon', 'maskColor', 'effect', 'progress']) {
+      for (const key of ['text', 'icon', 'maskColor', 'effect', 'progress', 'size']) {
         if (Object.prototype.hasOwnProperty.call(next, key)) model[key] = next[key]
       }
       render()

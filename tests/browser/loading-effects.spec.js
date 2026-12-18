@@ -29,7 +29,7 @@ test('effects draw on mobile, preserve the indicator on updates and restore the 
     await expect(art).toBeVisible()
     await expect(page.locator('.zt-loading__spinner')).toBeHidden()
     const box = await art.boundingBox()
-    expect(box.width).toBeGreaterThan(110)
+    expect(box.width).toBeCloseTo(['train', 'bounce', 'cassette', 'flip', 'blocks'].includes(effect) ? 156 : 112, 0)
     expect(box.x + box.width / 2).toBeCloseTo(160, 0)
     expect(await art.evaluate(canvas => {
       window.api.ZtLoading.open({ text: '新内容', progress: 55 })
@@ -41,8 +41,55 @@ test('effects draw on mobile, preserve the indicator on updates and restore the 
     await expect(art).toHaveCount(0)
     await expect(page.locator('.zt-loading__icon img')).toBeVisible()
     await expect(page.locator('.zt-loading__spinner')).toBeVisible()
+    await expect(page.locator('.zt-loading__spinner')).toHaveCSS('width', '36px')
+    expect(await page.locator('.zt-loading__icon img').evaluate(el => el.offsetWidth)).toBe(22)
   }
   await page.evaluate(() => window.loading.close())
+})
+
+test('size updates preserve the scene and clearing size tracks viewport changes', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.evaluate(() => {
+    window.loading = window.api.ZtLoading.open({ effect: 'water', size: 100, progress: 38 })
+    window.original = document.querySelector('.zt-loading__art')
+  })
+  const art = page.locator('.zt-loading__art')
+  await expect(art).toHaveCSS('width', '100px')
+  await page.evaluate(() => window.loading.update({ size: 88 }).update('正在上传'))
+  await page.setViewportSize({ width: 1280, height: 800 })
+  await expect(art).toHaveCSS('width', '88px')
+  await expect(page.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '38')
+  expect(await art.evaluate(el => el === window.original)).toBe(true)
+  await page.evaluate(() => window.loading.update({ size: null }))
+  await expect(art).toHaveCSS('width', '160px')
+  await page.evaluate(() => window.loading.update({ effect: 'cassette' }))
+  await expect(art).toHaveCSS('width', '216px')
+  await page.setViewportSize({ width: 320, height: 568 })
+  await expect(art).toHaveCSS('width', '156px')
+  await page.evaluate(() => window.api.ZtLoading.open({ size: 120 }))
+  await expect(art).toHaveCSS('width', '120px')
+  await expect(art).toHaveCSS('height', '80px')
+  await page.evaluate(() => window.loading.update({ effect: 'spinner', icon: '/demo/assets/zt-mark.svg' }))
+  await expect(page.locator('.zt-loading__spinner')).toHaveCSS('width', '120px')
+  await expect(page.locator('.zt-loading__icon img')).toHaveCSS('width', '72px')
+  await page.evaluate(() => window.loading.update({ size: Infinity }))
+  await expect(page.locator('.zt-loading__spinner')).toHaveCSS('width', '36px')
+  for (const effect of ['spinner', 'water', 'train']) {
+    await page.evaluate(effect => window.loading.update({ effect, size: 1000 }), effect)
+    expect(await page.locator('.zt-loading').evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true)
+    await page.evaluate(() => window.loading.update({ size: -1 }))
+    await expect(page.locator('.zt-loading__indicator')).toHaveCSS('width', { spinner: '36px', water: '112px', train: '156px' }[effect])
+  }
+})
+
+test.describe('touch screens', () => {
+  test.use({ hasTouch: true, viewport: { width: 844, height: 390 } })
+  test('phones stay compact in landscape', async ({ page }) => {
+    await page.evaluate(() => { window.loading = window.api.ZtLoading.open({ effect: 'water' }) })
+    await expect(page.locator('.zt-loading__art')).toHaveCSS('width', '112px')
+    await page.evaluate(() => window.loading.update({ effect: 'train' }))
+    await expect(page.locator('.zt-loading__art')).toHaveCSS('width', '156px')
+  })
 })
 
 test('water follows progress and fills to the top before the layer leaves', async ({ page }) => {

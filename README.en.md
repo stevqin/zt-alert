@@ -459,10 +459,35 @@ Omit `progress` when the task has no percentage. Each drop raises the water a li
 | --- | --- |
 | `text` | `'正在加载…'`, rendered as plain text; an empty string hides the text |
 | `effect` | Defaults to `'spinner'`. Only the spinner displays a custom icon. See the table below for all fifteen effects |
+| `size` | Indicator width in CSS pixels. Pass a positive number to set the width or `null` to restore responsive sizing |
 | `progress` | Percentage from 0 to 100. Use `null` to clear it. Reaching 100 keeps the overlay open until explicitly closed |
 | `icon` | Default spinner; accepts an image URL or DOM Element; `null` restores the default icon |
 | `maskColor` | `rgba(20, 24, 32, 0.2)`; accepts CSS colors with transparency; `null` restores the CSS theme color |
 | `zIndex` | Minimum `6000`; configure when first opening |
+
+### Responsive indicator sizes
+
+Omit `size` when opening a new instance to follow the viewport. Compact sizing applies when the viewport is at most 540px wide, or at most 540px tall with a coarse primary pointer such as a touchscreen. The text and mask stay unchanged.
+
+| Indicator | Desktop width | Compact width |
+| --- | ---: | ---: |
+| Standard effects such as the water globe | 160px | 112px |
+| Train, bounce, cassette, flip and blocks | 216px | 156px |
+| Spinner | 50px | 36px |
+| Custom icon inside the spinner | 30px | About 22px |
+
+`size` sets the width of the entire indicator, preserving its aspect ratio. A custom icon uses 60% of the spinner diameter. The panel and viewport limit the rendered size. Text and progress updates keep your chosen width. Resizing preserves the current animation.
+
+```js
+const loading = ZtLoading.open({ effect: 'water', size: 100, text: 'Uploading…' })
+loading.update({ size: 128, progress: 40 })
+loading.update({ size: null }) // Restore responsive sizing and keep the current progress
+await loading.close()
+```
+
+Set the width in the [demo](https://stevqin.github.io/zt-alert/#loading-heading) or its code dialog using the 全屏图标 field. Full-screen previews and copied snippets use the same `size`. Clear the field or select 恢复默认 to omit the option.
+
+### Effects and progress
 
 All fifteen effects use the spinner’s translucent mask and blur unless you override the mask color. Each can loop without progress data.
 
@@ -495,7 +520,7 @@ Drag the preview slider to compare the illustrations at the same percentage. Ful
 
 Replace the demo timers with real requests or progress callbacks. Omit `progress` until the total is known, then call `loading.update({ progress: loaded / total * 100 })`.
 
-- **Live updates**: Use `loading.update({ text, icon, maskColor, effect, progress })` or `loading.update('New text')` without replaying the entrance. DOM icons are cloned, leaving their original nodes in place.
+- **Live updates** with `loading.update({ text, icon, maskColor, effect, progress, size })` or `loading.update('New text')` preserve the entrance state. DOM icons are cloned, leaving their original nodes in place.
 - **Text contrast**: Chooses dark gray or soft white based on the mask composited over solid `html` / `body` backgrounds. It recalculates when page themes, mask colors, or system color schemes change. Background images, gradients, video, and local content are not sampled; use a more opaque mask on these pages.
 - **Interaction and closing**: Locks scrolling and keyboard focus. It does not dismiss automatically or close on Esc or mask clicks. Both `close()` and `closed` can wait for the full exit.
 - **Instance reuse**: Calling `open()` while an active Loading exists updates and returns that instance. Coordinate concurrent tasks in your application before closing; there is no built-in request counter. Closed instances do not affect subsequently opened ones.

@@ -167,6 +167,8 @@ export interface LoadingCloseOptions {
 
 export interface LoadingOptions {
   effect?: LoadingEffect
+  /** Indicator width in CSS pixels. Use a positive number or null for responsive sizing. */
+  size?: number | null
   /** 0–100 for orbit, coffee, hourglass, train, camera, glow, cassette, flip, water and bloom. Use null to resume looping. */
   progress?: number | null
   text?: string
@@ -177,7 +179,7 @@ export interface LoadingOptions {
 
 export interface LoadingInstance {
   readonly closed: Promise<void>
-  update(options: Pick<LoadingOptions, 'text' | 'icon' | 'maskColor' | 'effect' | 'progress'> | string): this
+  update(options: Pick<LoadingOptions, 'text' | 'icon' | 'maskColor' | 'effect' | 'progress' | 'size'> | string): this
   close(options?: LoadingCloseOptions): Promise<void>
 }
 

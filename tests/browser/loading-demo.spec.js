@@ -55,6 +55,32 @@ test('only progress-aware effects appear in measured mode and all visible exampl
   }
 })
 
+test('the gallery and code dialog share size for previews, copying and reset', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 568 })
+  const gallery = page.locator('.loading-demo')
+  const size = gallery.getByRole('spinbutton')
+  await size.fill('100')
+  await gallery.getByRole('radio', { name: '有进度' }).check()
+  const card = gallery.getByRole('group', { name: '水滴注满' })
+  await card.getByText('复制', { exact: true }).click()
+  expect(await page.evaluate(() => window.copied)).toContain('size: 100,')
+  await card.getByText('查看代码').click()
+  const dialog = page.getByRole('dialog', { name: /水滴注满/ })
+  await expect(dialog.getByRole('spinbutton')).toHaveValue('100')
+  await dialog.getByRole('spinbutton').fill('92')
+  await expect(dialog.locator('pre')).toContainText('size: 92,')
+  await expect(dialog.locator('pre')).toContainText('progress: 0,')
+  await dialog.getByText('全屏预览').click()
+  await expect(page.locator('.zt-loading__art')).toHaveCSS('width', '92px')
+  await expect(page.locator('.zt-loading-layer')).toHaveCount(0, { timeout: 5000 })
+  await expect(size).toHaveValue('92')
+  await dialog.getByText('恢复默认').click()
+  await expect(dialog.locator('pre')).not.toContainText('size:')
+  await page.keyboard.press('Escape')
+  await expect(size).toHaveValue('')
+  expect(await page.evaluate(() => document.body.scrollWidth <= innerWidth)).toBe(true)
+})
+
 test('loop-only demos return when switching back and never offer a percentage in code', async ({ page }) => {
   const gallery = page.locator('.loading-demo')
   await gallery.getByRole('radio', { name: '有进度' }).check()

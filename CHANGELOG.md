@@ -1,5 +1,18 @@
 # 更新日志
 
+## 0.1.8 — 2026-12-18
+
+- `ZtLoading` 在手机竖屏及触屏横屏上自动缩小图案。常规动效默认宽 112px，横向动效 156px，圆环 36px，圆环内图标约 22px。桌面默认尺寸、文字和遮罩保持不变。
+- `open()` 和 `update()` 新增 `size`，以正数指定图案宽度，单位为 CSS 像素。设置 `size: null` 恢复自适应。调整尺寸时保留动画和进度。
+- [演示页](https://stevqin.github.io/zt-alert/#loading-heading)和代码窗口支持设置全屏图标宽度。预览、查看代码和复制示例共用同一尺寸。
+
+```js
+const loading = ZtLoading.open({ effect: 'water', size: 100, text: '正在加载…' })
+loading.update({ size: 128 })
+loading.update({ size: null })
+await loading.close()
+```
+
 ## 0.1.7 — 2026-12-18
 
 - 咖啡拉花、流金沙漏、山野列车、即时成像和磁带缓冲在图案内显示百分比。磁带的双卷轴之间新增琥珀色计数器，卷径、灯格与滑块同步变化。更新进度只需 `loading.update({ progress })`，任务文字可保持不变。

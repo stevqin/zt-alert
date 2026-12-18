@@ -18,6 +18,9 @@ const loadingClosed: Promise<void> = loading.closed
 const loadingClose: Promise<void> = loading.close()
 const closeCurrentLoading: Promise<void> = ZtLoading.close()
 ZtLoading.open('正在加载')
+ZtLoading.open({ effect: 'water', size: 100 }).update({ size: 128 }).update({ size: null })
+// @ts-expect-error Size is a number of CSS pixels.
+loading.update({ size: '100px' })
 ZtLoading.open({ effect: 'water', progress: 25 }).update({ effect: 'flip', progress: null }).close({ complete: false })
 ZtLoading.close({ complete: false })
 loading.update({ effect: 'bounce' }).update({ effect: 'glow', progress: 42 })

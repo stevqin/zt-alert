@@ -113,6 +113,15 @@ h1 { margin: 0; font-size: 30px; line-height: 1.2; font-weight: 680; letter-spac
 .loading-toolbar { position: sticky; top: 0; z-index: 1; background: #f4f6f8; padding: 12px 0 16px; }
 .loading-toolbar h2 { margin: 0; }
 .loading-toolbar p { margin: 4px 0 0; color: #596676; font-size: 13px; }
+.loading-size, .loading-size label { display: inline-flex; align-items: center; gap: 8px; color: #405571; font-size: 13px; }
+.loading-size label { position: relative; }
+.loading-size input { box-sizing: border-box; width: 110px; padding: 7px 29px 7px 10px; border: 1px solid #c5d0df; border-radius: 8px; background: white; color: #2055c5; font: 600 16px/20px var(--zt-font); }
+.loading-size input::placeholder { font-size: 13px; font-weight: 400; }
+.loading-size input:focus-visible { outline: 2px solid #245edb; outline-offset: 1px; }
+.loading-size input:invalid { border-color: #b5423e; }
+.loading-size span { position: absolute; right: 10px; color: #596676; pointer-events: none; }
+.loading-size button { padding: 8px 4px; border: 0; background: none; color: #2055c5; cursor: pointer; font: inherit; }
+.loading-size button:disabled { color: #718096; cursor: default; }
 .loading-scrubber:not([hidden]) { display: flex; align-items: center; flex: 0 0 100%; gap: 12px; font-size: 13px; color: #405571; grid-column: 1 / -1; }
 .loading-scrubber input { min-width: 0; flex: 1; height: 26px; margin: 0; accent-color: #245edb; cursor: pointer; }
 .loading-scrubber span { min-width: 4ch; text-align: right; color: #2055c5; font-weight: 600; font-variant-numeric: tabular-nums; }
@@ -153,6 +162,9 @@ h1 { margin: 0; font-size: 30px; line-height: 1.2; font-weight: 680; letter-spac
 .code-string { color: #8ee5c4; }
 .code-keyword { color: #c7adff; }
 .loading-clipboard { position: fixed; inset: 0 auto auto 0; opacity: 0; }
+@media (max-height: 480px) {
+  .loading-toolbar, .loading-code-tools { position: static; }
+}
 @media (max-width: 950px) {
   .effect-gallery { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .loading-presets { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -160,6 +172,8 @@ h1 { margin: 0; font-size: 30px; line-height: 1.2; font-weight: 680; letter-spac
 @media (max-width: 620px) {
   .loading-toolbar { display: grid; grid-template-columns: 1fr auto; }
   .loading-toolbar p { display: none; }
+  .loading-size { grid-column: 1 / -1; justify-content: space-between; }
+  .loading-card button { scroll-margin-top: 200px; }
   .effect-gallery { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
   .loading-presets { grid-template-columns: minmax(0, 1fr); gap: 8px; }
   .loading-actions button { gap: 3px; min-height: 40px; }

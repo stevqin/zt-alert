@@ -32,6 +32,7 @@ const presets = [
 const steps = [12, 27, 46, 61, 73, 82, 94]
 const delay = ms => new Promise(resolve => setTimeout(resolve, ms))
 let measured = false
+let size = null
 
 function supportsProgress(effect) {
   return loadingArt[effect]?.measured === true
@@ -42,6 +43,7 @@ function example({ options, next }) {
   const { effect } = options
   const useProgress = measured && supportsProgress(effect)
   const initial = { ...options }
+  if (size !== null) initial.size = size
   if (useProgress) initial.progress = 0
   // Show individual drops, a large transfer, then smaller increments near the rim.
   const samples = effect === 'water' ? [3, 7, 17, 47, 65, 86, 98] : steps
@@ -147,6 +149,45 @@ function modeSwitch(name, onChange) {
 }
 const toolbar = modeSwitch('gallery-mode')
 
+function sizeControl(onChange) {
+  const control = document.createElement('div')
+  control.className = 'loading-size'
+  control.innerHTML = `
+    <label>全屏图标
+      <input type="number" inputmode="numeric" min="1" max="304" placeholder="自适应" aria-label="全屏图标宽度">
+      <span>px</span>
+    </label>
+    <button type="button">恢复默认</button>`
+  const input = control.querySelector('input')
+  const reset = control.querySelector('button')
+  function sync() {
+    input.value = size ?? ''
+    reset.disabled = size === null
+  }
+  function change(value) {
+    size = value
+    reset.disabled = size === null
+    if (onChange) gallerySize.sync()
+    onChange?.()
+  }
+  input.oninput = () => {
+    if (input.validity.valid) change(input.value ? input.valueAsNumber : null)
+  }
+  input.onchange = () => {
+    if (!input.validity.valid) {
+      sync()
+      ZtMessage.warning('请输入 1 到 304 之间的整数')
+    }
+  }
+  reset.onclick = () => {
+    change(null)
+    sync()
+  }
+  sync()
+  return { control, sync }
+}
+const gallerySize = sizeControl()
+
 async function copyCode(item, container, codeBlock) {
   const { code } = example(item)
   try {
@@ -211,7 +252,8 @@ function openCode(item, manual = false) {
         note.textContent = '仅无进度 · 任务结束后关闭'
         container.firstElementChild.prepend(note)
       }
-      const [preview, copy] = container.querySelectorAll('button')
+      const [preview, copy] = container.querySelectorAll('.control-row button')
+      preview.parentElement.before(sizeControl(refresh).control)
       preview.onclick = () => example(item).preview()
       copy.onclick = () => copyCode(item, container, block)
       if (manual) requestAnimationFrame(() => selectCode(block))
@@ -288,7 +330,7 @@ function addExample(item) {
 }
 
 export function setupLoadingDemo() {
-  scrubber.before(toolbar)
+  scrubber.before(toolbar, gallerySize.control)
   slider.addEventListener('input', updateThumbnails)
   for (const [effect, [name, text]] of Object.entries(scenes)) addExample({ name, options: { effect, text } })
   for (const [action, name, options, next] of presets) addExample({ action, name, options, next })
