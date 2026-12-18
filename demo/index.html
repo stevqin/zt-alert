@@ -136,33 +136,30 @@
       </div>
     </section>
 
-    <section class="control-section" aria-labelledby="loading-heading">
-      <div class="section-heading">
-        <h2 id="loading-heading">Loading</h2>
-        <code>open · update · close</code>
+    <section class="control-section loading-demo" aria-labelledby="loading-heading">
+      <div class="loading-toolbar">
+        <div class="section-heading">
+          <h2 id="loading-heading">Loading</h2>
+          <p>点击动效全屏预览，代码随进度模式切换。</p>
+        </div>
+        <label class="loading-scrubber" hidden>
+          预览进度
+          <input type="range" min="0" max="100" value="62" aria-label="预览进度">
+          <span aria-hidden="true"></span>
+        </label>
       </div>
-      <div class="control-stack">
-        <div class="effect-gallery">
-          <button type="button" data-effect="bounce">弹跳三点</button>
-          <button type="button" data-effect="glow">流光圆环</button>
-          <button type="button" data-effect="jelly">果冻吞球</button>
-          <button type="button" data-effect="cassette">磁带缓冲</button>
-          <button type="button" data-effect="flip">机械翻页</button>
-          <button type="button" data-effect="water">水滴注满</button>
-          <button type="button" data-effect="blocks">积木拼合</button>
-          <button type="button" data-effect="radar">雷达扫描</button>
-          <button type="button" data-effect="bloom">花瓣绽放</button>
-          <button type="button" data-effect="rocket">火箭发射</button>
-        </div>
-        <div class="control-row">
-          <button type="button" data-action="loading-water-auto">水球 · 无进度</button>
-          <button type="button" data-action="loading">默认加载</button>
-          <button type="button" data-action="loading-custom">图标与文字</button>
-          <button type="button" data-action="loading-update">更新加载内容</button>
-          <button type="button" data-action="loading-dark">深色遮罩</button>
-          <button type="button" data-action="loading-light">浅色遮罩</button>
-          <button type="button" data-action="loading-mask-update">切换遮罩</button>
-        </div>
+      <p class="loading-guidance" aria-live="polite"></p>
+      <div class="loading-loops">
+        <h3>仅无进度</h3>
+        <div class="effect-gallery"></div>
+      </div>
+      <div class="loading-dual">
+        <h3>两种模式均适用</h3>
+        <div class="effect-gallery"></div>
+      </div>
+      <div class="loading-basics">
+        <h3>基础用法与遮罩</h3>
+        <div class="loading-presets"></div>
       </div>
     </section>
   </main>

@@ -22,6 +22,8 @@ ZtLoading.open({ effect: 'water', progress: 25 }).update({ effect: 'flip', progr
 ZtLoading.close({ complete: false })
 loading.update({ effect: 'bounce' }).update({ effect: 'glow', progress: 42 })
 loading.update({ effect: 'cassette' }).update({ effect: 'blocks' }).update({ effect: 'bloom' })
+loading.update({ effect: 'orbit', progress: 37 }).update({ effect: 'coffee' })
+loading.update({ effect: 'hourglass' }).update({ effect: 'train' }).update({ effect: 'camera' })
 // @ts-expect-error Unknown effects are not part of the public API.
 loading.update({ effect: 'unknown' })
 // @ts-expect-error Progress is numeric.

@@ -156,7 +156,9 @@ export interface DrawerInstance<T = unknown> extends OverlayInstance<T> {
   update(options: Partial<DrawerOptions<T>>): this
 }
 
-export type LoadingEffect = 'spinner' | 'bounce' | 'glow' | 'jelly' | 'cassette' | 'flip' | 'water' | 'blocks' | 'radar' | 'bloom' | 'rocket'
+export type LoadingEffect = 'spinner'
+  | 'orbit' | 'coffee' | 'hourglass' | 'train' | 'camera'
+  | 'bounce' | 'glow' | 'jelly' | 'cassette' | 'flip' | 'water' | 'blocks' | 'radar' | 'bloom' | 'rocket'
 
 export interface LoadingCloseOptions {
   /** Skip the completion sequence on cancellation or failure. */
@@ -165,7 +167,7 @@ export interface LoadingCloseOptions {
 
 export interface LoadingOptions {
   effect?: LoadingEffect
-  /** Percentage for glow, cassette, flip, water and bloom (0–100). Use null for indeterminate loading. */
+  /** 0–100 for orbit, coffee, hourglass, train, camera, glow, cassette, flip, water and bloom. Use null to resume looping. */
   progress?: number | null
   text?: string
   icon?: string | Element | null

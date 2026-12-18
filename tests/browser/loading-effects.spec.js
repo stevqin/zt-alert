@@ -1,11 +1,12 @@
 import { expect, test } from '@playwright/test'
 
-const effects = ['bounce', 'glow', 'jelly', 'cassette', 'flip', 'water', 'blocks', 'radar', 'bloom', 'rocket']
+const scenes = ['orbit', 'coffee', 'hourglass', 'train', 'camera']
+const effects = [...scenes, 'bounce', 'glow', 'jelly', 'cassette', 'flip', 'water', 'blocks', 'radar', 'bloom', 'rocket']
 
 // Sample inside the rim, off the drop axis. Ignore individual bubbles and splash highlights.
 function waterBlue(art, y) {
   return art.evaluate((canvas, y) => {
-    const row = canvas.getContext('2d').getImageData(232, y, 25, 1).data
+    const row = canvas.getContext('2d').getImageData(276, y, 25, 1).data
     return row.filter((_, i) => i % 4 === 2).sort()[12]
   }, y)
 }
@@ -113,6 +114,7 @@ test('water without a percentage rises with drops and reserves the top for compl
 test('the gallery launches a measured scene and completes it', async ({ page }) => {
   await page.goto('/demo/')
   await expect(page.locator('.effect-gallery canvas')).toHaveCount(effects.length)
+  await page.getByRole('radio', { name: '有进度' }).check()
   await page.getByRole('button', { name: '机械翻页' }).click()
   await expect(page.locator('.zt-loading__indicator')).toHaveAttribute('data-effect', 'flip')
   await expect(page.locator('.zt-loading-layer')).toHaveCSS('opacity', '1')
@@ -120,7 +122,7 @@ test('the gallery launches a measured scene and completes it', async ({ page }) 
   await expect(page.locator('.zt-loading-layer')).toHaveCount(0)
 })
 
-test('all ten gallery buttons use the default spinner mask and blur', async ({ page }) => {
+test('all gallery buttons use the default spinner mask and blur', async ({ page }) => {
   await page.clock.install()
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.goto('/demo/')
@@ -145,7 +147,7 @@ test('all ten gallery buttons use the default spinner mask and blur', async ({ p
 
 test('new effects animate without a percentage and settle on completion', async ({ page }) => {
   await page.clock.install()
-  for (const effect of ['bounce', 'glow', 'cassette', 'blocks', 'bloom']) {
+  for (const effect of [...scenes, 'bounce', 'glow', 'cassette', 'blocks', 'bloom']) {
     await page.evaluate(effect => { window.loading = window.api.ZtLoading.open({ effect }) }, effect)
     await page.clock.runFor(100)
     const frame = () => page.locator('.zt-loading__art').evaluate(canvas => canvas.toDataURL())
@@ -163,7 +165,7 @@ test('new effects animate without a percentage and settle on completion', async 
 
 test('the new progress indicators reflect updates, clamp percentages and return to indeterminate mode', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' })
-  for (const effect of ['glow', 'cassette', 'bloom']) {
+  for (const effect of [...scenes, 'glow', 'cassette', 'bloom']) {
     const result = await page.evaluate(effect => {
       const loading = window.api.ZtLoading.open({ effect, progress: null })
       const canvas = document.querySelector('.zt-loading__art')
@@ -182,6 +184,96 @@ test('the new progress indicators reflect updates, clamp percentages and return 
       }
     }, effect)
     expect(result, effect).toEqual({ distinct: 4, clamps: true, restored: true })
+  }
+  await page.evaluate(() => window.api.ZtLoading.close())
+})
+
+test('a measured globe stays still until an update lands and settles again when reporting stops', async ({ page }) => {
+  await page.clock.install()
+  await page.clock.pauseAt(new Date(Date.now() + 1000))
+  await page.evaluate(() => { window.loading = window.api.ZtLoading.open({ effect: 'water', progress: 0 }) })
+  const art = page.locator('.zt-loading__art')
+  const frame = () => art.evaluate(canvas => canvas.toDataURL())
+  const empty = await frame()
+  await page.clock.runFor(1100)
+  expect(await frame() === empty).toBe(true)
+  await page.evaluate(() => window.loading.update({ progress: 3 }))
+  await page.clock.runFor(180)
+  expect(await frame() !== empty).toBe(true)
+  // The bead has left the inlet, but the bottom of the globe must still be dry.
+  const bottom = () => art.evaluate(canvas => canvas.getContext('2d').getImageData(200, 356, 1, 1).data[2])
+  expect(await bottom()).toBeLessThan(170)
+  await page.clock.runFor(900)
+  expect(await bottom()).toBeGreaterThan(190)
+  const settled = await frame()
+  await page.evaluate(() => window.loading.update({ progress: 3 }))
+  await page.clock.runFor(650)
+  expect(await frame() === settled).toBe(true)
+  await page.evaluate(() => { window.loading.close() })
+  await page.clock.runFor(510)
+  expect(await waterBlue(art, 82)).toBeGreaterThan(190)
+  await page.clock.runFor(400)
+  await expect(art).toHaveCount(0)
+})
+
+test('bounce pulls the tray into a filled green circle and draws the check only on success', async ({ page }) => {
+  await page.clock.install()
+  for (const complete of [false, true]) {
+    await page.evaluate(() => { window.loading = window.api.ZtLoading.open({ effect: 'bounce' }) })
+    await page.clock.runFor(250)
+    const art = page.locator('.zt-loading__art')
+    const pixels = () => art.evaluate(canvas => {
+      const c = canvas.getContext('2d')
+      const at = (x, y) => Array.from(c.getImageData(x * 2, y * 2, 1, 1).data)
+      return { edge: at(40, 90), green: at(150, 68), check: at(143, 102) }
+    })
+    expect((await pixels()).edge[3]).toBe(255)
+    await page.evaluate(complete => { window.loading.close({ complete }) }, complete)
+    if (complete) {
+      await page.clock.runFor(510)
+      const { edge, green, check } = await pixels()
+      expect(edge[3]).toBe(0)
+      expect(green[1] - green[0]).toBeGreaterThan(95)
+      expect(Math.min(...check)).toBeGreaterThan(245)
+    } else {
+      await expect(page.locator('.zt-loading-layer--leaving')).toHaveCount(1)
+    }
+    await page.clock.runFor(400)
+    await expect(art).toHaveCount(0)
+  }
+})
+
+test('the five illustrated counters render exact values without changing the task label', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  const results = await page.evaluate(() => {
+    const labels = new Set()
+    const original = CanvasRenderingContext2D.prototype.fillText
+    CanvasRenderingContext2D.prototype.fillText = function (text, ...args) {
+      if (this.canvas.classList.contains('zt-loading__art')) labels.add(text)
+      return original.call(this, text, ...args)
+    }
+    try {
+      const loading = window.api.ZtLoading.open('正在处理…')
+      return ['coffee', 'hourglass', 'train', 'camera', 'cassette'].map(effect => {
+        const frames = [0, 38, 99.9, 100, null].map(progress => {
+          labels.clear()
+          loading.update({ effect, progress })
+          return {
+            labels: [...labels],
+            value: document.querySelector('[role=progressbar]')?.getAttribute('aria-valuenow') ?? null,
+            text: document.querySelector('.zt-loading__text').textContent
+          }
+        })
+        return { effect, frames }
+      })
+    } finally {
+      CanvasRenderingContext2D.prototype.fillText = original
+    }
+  })
+  for (const { effect, frames } of results) {
+    expect(frames.map(frame => frame.labels), effect).toEqual([['0%'], ['38%'], ['99%'], ['100%'], []])
+    expect(frames.map(frame => frame.value), effect).toEqual(['0', '38', '99.9', '100', null])
+    expect(frames.every(frame => frame.text === '正在处理…'), effect).toBe(true)
   }
   await page.evaluate(() => window.api.ZtLoading.close())
 })

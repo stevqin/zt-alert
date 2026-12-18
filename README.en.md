@@ -36,7 +36,7 @@ Open [http://127.0.0.1:4179/demo/](http://127.0.0.1:4179/demo/). The demo uses p
 | Notification | System notices, completed exports, inventory warnings, and sync errors; stacked cards; title and content combinations |
 | MessageBox | Four status icons, no icon, and custom images; regular and destructive confirmation; name input; asynchronous loading; timed dismissal; buttonless messages; custom content and multiple action values |
 | Dialog / Drawer | Dialogs, drawers, panel loading, nested overlays, Dialog fullscreen switching, and fullscreen layouts on narrow screens |
-| Loading | Spinner, ten animated effects, progress updates, custom icons, and adaptive mask contrast |
+| Loading | Spinner, fifteen animated effects, progress updates, custom icons, and adaptive mask contrast |
 
 ### Motion and layout
 
@@ -458,26 +458,42 @@ Omit `progress` when the task has no percentage. Each drop raises the water a li
 | Option | Default and behavior |
 | --- | --- |
 | `text` | `'正在加载…'`, rendered as plain text; an empty string hides the text |
-| `effect` | Defaults to `'spinner'`. Only the spinner displays a custom icon. See the table below for all ten effects |
+| `effect` | Defaults to `'spinner'`. Only the spinner displays a custom icon. See the table below for all fifteen effects |
 | `progress` | Percentage from 0 to 100. Use `null` to clear it. Reaching 100 keeps the overlay open until explicitly closed |
 | `icon` | Default spinner; accepts an image URL or DOM Element; `null` restores the default icon |
 | `maskColor` | `rgba(20, 24, 32, 0.2)`; accepts CSS colors with transparency; `null` restores the CSS theme color |
 | `zIndex` | Minimum `6000`; configure when first opening |
 
-All ten effects use the spinner’s translucent mask and blur unless you override the mask color. Each can loop without progress data.
+All fifteen effects use the spinner’s translucent mask and blur unless you override the mask color. Each can loop without progress data.
 
 | Effect | `effect` | With `progress` |
 | --- | --- | --- |
+| Planetary orbit | `orbit` | Lights up the ring and displays a percentage on the planet |
+| Latte art | `coffee` | Inverts the printed percentage below the coffee line and reveals a heart at the top |
+| Hourglass | `hourglass` | Tracks sand with a pointer and displays the percentage on the base |
+| Mountain train | `train` | Shows the percentage on the carriage and lights up stops along the route |
+| Instant camera | `camera` | Shows a progress ring and percentage in the lens as the print slides out |
 | Bouncing dots | `bounce` | Continues looping |
 | Glowing dial | `glow` | Tracks progress along the dial and shows a percentage |
 | Jelly | `jelly` | Continues looping |
-| Cassette | `cassette` | Changes reel sizes and moves the slider |
+| Cassette | `cassette` | Shows an amber counter between the reels and advances the tape slider |
 | Split-flap display | `flip` | Flips to the new percentage |
-| Water globe | `water` | Adjusts the water level and shows a percentage |
+| Water globe | `water` | Adds drops or a short stream as progress increases. The level and percentage rise on contact and settle between updates |
 | Building blocks | `blocks` | Continues looping |
 | Radar | `radar` | Continues looping |
 | Bloom | `bloom` | Opens petals and shows a percentage in the center |
 | Rocket | `rocket` | Continues looping |
+
+The Loading demo filters examples by whether the task reports its completion percentage. Click an illustration to preview it full screen. Use `查看代码` to inspect the example or `复制` to copy it directly.
+
+- **Indeterminate (`无进度`)** works well for requests, connections and device searches. Bouncing dots, jelly, blocks, radar and rocket are loop-only effects. Their code dialogs and the six basic spinner examples offer only this mode.
+- **Determinate (`有进度`)** works well for downloads and imports with a known total. The gallery shows only the ten effects whose illustrations respond to `progress`. Their code dialogs let you switch between both modes.
+
+The `water` globe starts at the percentage passed to `open`. Small increases release drops, while large increases create a short stream. Adjacent small updates can combine. The visual percentage tracks the water in the globe. Screen readers get the reported value immediately. Corrections drain the globe smoothly. Reduced motion displays the target level directly.
+
+Drag the preview slider to compare the illustrations at the same percentage. Full-screen previews start at 0%. The artwork displays the percentage and exposes its value to screen readers through a `progressbar`. Update `progress` without changing `text`.
+
+Replace the demo timers with real requests or progress callbacks. Omit `progress` until the total is known, then call `loading.update({ progress: loaded / total * 100 })`.
 
 - **Live updates**: Use `loading.update({ text, icon, maskColor, effect, progress })` or `loading.update('New text')` without replaying the entrance. DOM icons are cloned, leaving their original nodes in place.
 - **Text contrast**: Chooses dark gray or soft white based on the mask composited over solid `html` / `body` backgrounds. It recalculates when page themes, mask colors, or system color schemes change. Background images, gradients, video, and local content are not sampled; use a more opaque mask on these pages.

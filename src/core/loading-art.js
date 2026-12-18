@@ -1,123 +1,7 @@
 // Drawing coordinates use each scene’s logical dimensions, independent of canvas resolution.
-const tau = Math.PI * 2
-const clamp = value => Math.min(1, Math.max(0, value))
-const ease = t => 1 - (1 - clamp(t)) ** 3
-
-function percent(value) {
-  return (value >= 1 ? 100 : Math.min(99, Math.round(value * 100))) + '%'
-}
-
-function gradient(g, ...colors) {
-  colors.forEach((color, i) => g.addColorStop(i / (colors.length - 1), color))
-  return g
-}
-
-function oval(c, x, y, rx, ry, fill, stroke, width = 1) {
-  c.beginPath()
-  c.ellipse(x, y, rx, ry, 0, 0, tau)
-  if (fill) {
-    c.fillStyle = fill
-    c.fill()
-  }
-  if (stroke) {
-    c.strokeStyle = stroke
-    c.lineWidth = width
-    c.stroke()
-  }
-}
-
-function path(c, data, fill) {
-  c.fillStyle = fill
-  c.fill(new Path2D(data))
-}
-
-function ball(c, x, y, r, light, dark) {
-  const glass = c.createRadialGradient(x - r * .32, y - r * .46, 0, x, y, r)
-  oval(c, x, y, r, r, gradient(glass, '#fff', light, dark), '#ffffff80')
-  oval(c, x - r * .29, y - r * .48, r * .21, r * .14, '#fff')
-}
-
-function water(c, time, done, progress) {
-  const cycle = time / 1.12
-  const phase = cycle % 1
-  const impact = (phase - .54) / .46
-  // Only the impact raises the estimated level. Waiting can never fill the globe.
-  const drops = Math.floor(cycle) + ease(impact * 2)
-  const level = progress ?? (.18 + .59 * (1 - Math.exp(-drops * .32)))
-  const fill = done >= .67 ? 1 : level + (1 - level) * ease(done * 1.5)
-  const line = 184 - fill * 168
-  const amplitude = Math.min(1, fill * 16, (1 - fill) * 16)
-  const splash = Math.sin(Math.PI * clamp(impact)) * amplitude
-  const rim = gradient(c.createLinearGradient(40, 16, 155, 185), '#eefeff', '#68c7ff', '#286aca', '#cefcff')
-  oval(c, 100, 100, 91, 91, rim, '#357beaa6', 1.5)
-  oval(c, 100, 100, 87, 87, '#122d64')
-  c.save()
-  oval(c, 100, 100, 84, 84, gradient(c.createLinearGradient(0, 16, 0, 184), '#10234b', '#20539a'))
-  c.clip()
-  const pool = gradient(c.createLinearGradient(0, line - 5, 0, 190), '#54f4ff', '#1289ff', '#3045de')
-  for (const side of [-1, 1]) {
-    c.beginPath()
-    for (let x = 14; x <= 186; x += 2) {
-      const d = x - 100
-      const wave = Math.sin(d * .063 + side * time * 4.4) * 4 + Math.cos(d * .1 - time * 3) * 2
-      const ripple = Math.cos(d * .16 - impact * 8) * 9 * Math.exp(-Math.abs(d) / 42)
-      const y = line + amplitude * (wave + side * 2) + splash * ripple
-      c.lineTo(x, y)
-    }
-    c.lineTo(186, 190)
-    c.lineTo(14, 190)
-    c.closePath()
-    c.fillStyle = side < 0 ? '#71ecffad' : pool
-    c.fill()
-    c.strokeStyle = '#c3ffffad'
-    c.lineWidth = 1.6
-    c.stroke()
-  }
-  for (let i = 0; i < 13; i++) {
-    const x = 35 + i * 39 % 132
-    const y = 188 - ((time * (21 + i % 4 * 7) + i * 41) % 174)
-    if (y < line + 11) continue
-    const r = 1.6 + i % 4
-    oval(c, x, y, r, r, '#ecffff24', '#eaffff8c')
-    oval(c, x - r * .3, y - r * .4, r * .32, r * .2, '#fff')
-  }
-  if (done === 0 && fill < .94) {
-    if (impact < 0) {
-      const fall = phase / .54
-      c.save()
-      const size = clamp((line - 16) / 44)
-      const start = 16 + size * 16
-      c.translate(100, start + (line - start) * fall ** 2)
-      c.scale(size * (1 - .18 * fall), size * (1 + .18 * fall))
-      path(c, 'M0 -19 C-1 -12 -11 -4 -11 3 A11 11 0 1 0 11 3 C11 -4 1 -12 0 -19',
-        gradient(c.createLinearGradient(0, -16, 0, 14), '#dcffff', '#47f5ff', '#1681ff'))
-      oval(c, -4, 0, 2.2, 4, '#fff')
-      c.restore()
-    } else {
-      for (const sign of [-1, 1]) {
-        for (let i = 0; i < 3; i++) {
-          const x = 100 + sign * (12 + i * 15) * ease(impact)
-          const y = line - splash * (18 + (i * 17 + sign * 4) % 27)
-          oval(c, x, y, 3 * (1 - impact), 4 * (1 - impact), '#9fffff')
-        }
-      }
-    }
-  }
-  c.restore()
-  path(c, 'M32 72 A74 74 0 0 1 136 35 Q139 38 133 38 A74 74 0 0 0 32 72', '#ffffff9c')
-  path(c, 'M109 177 Q152 171 170 128 Q158 172 109 177', '#c1ffffb8')
-  if (progress != null || done > 0) {
-    c.save()
-    c.globalAlpha = progress == null ? clamp((done - .61) * 6) : 1
-    c.shadowColor = '#072358b0'
-    c.shadowBlur = 6
-    c.font = 'bold 42px Arial, sans-serif'
-    c.fillStyle = '#fff'
-    c.textAlign = 'center'
-    c.fillText(percent(fill), 100, 115)
-    c.restore()
-  }
-}
+import { ball, box, clamp, ease, gradient, oval, path, percent, readout, tau } from './loading-draw.js'
+import { camera, coffee, hourglass, orbit, train } from './loading-scenes.js'
+import { water } from './loading-water.js'
 
 function radar(c, time, done) {
   const angle = time * 3.2
@@ -288,50 +172,66 @@ function flip(c, time, done, progress, previous, elapsed) {
   }
 }
 
-// Use arcTo instead of roundRect for the older WebKit and Chromium targets.
-function box(c, x, y, w, h, r, fill, stroke, width = 1) {
-  c.beginPath()
-  c.moveTo(x + r, y)
-  c.arcTo(x + w, y, x + w, y + h, r)
-  c.arcTo(x + w, y + h, x, y + h, r)
-  c.arcTo(x, y + h, x, y, r)
-  c.arcTo(x, y, x + w, y, r)
-  c.closePath()
-  c.fillStyle = fill
-  c.fill()
-  if (stroke) {
-    c.lineWidth = width
-    c.strokeStyle = stroke
-    c.stroke()
-  }
-}
-
 function bounce(c, time, done) {
+  // Finish the jump already in flight, then pull the tray and the three sockets together.
+  const gather = clamp((done - .26) / .44)
+  const merge = gather * gather * (3 - 2 * gather)
+  const width = 280 - 188 * merge
   const tray = gradient(c.createLinearGradient(0, 44, 0, 137), '#fff', '#f7faff', '#d1d9ea')
   c.save()
   c.shadowColor = '#27345a42'
   c.shadowBlur = 8
   c.shadowOffsetY = 5
-  box(c, 10, 44, 280, 92, 46, tray, '#ffffff', 2)
+  box(c, 150 - width / 2, 44, width, 92, 46, tray, '#ffffff', 2)
   c.restore()
   const cycle = time % 2.16
   for (let i = 0; i < 3; i++) {
-    const x = 92 + i * 58
-    const phase = clamp((cycle - i * .43) / .58)
-    const jump = 4 * phase * (1 - phase)
-    const land = Math.sin(Math.PI * clamp((cycle - i * .43 - .58) / .16)) * (1 - done)
-    const pop = Math.sin(Math.PI * clamp((done - i * .08) * 1.25))
-    const height = 49 * jump * (1 - ease(done * 2)) + pop * 17
-    const green = (phase >= 1 && cycle < 1.98) || done > .2 + i * .08
+    const x = 150 + (i - 1) * 58 * (1 - merge)
+    const start = i * .43
+    const phase = clamp((cycle - start) / .58)
+    const flight = phase > 0 ? clamp(phase + done * 3.8) : 0
+    const jump = 4 * flight * (1 - flight)
+    const landed = phase === 0 ? -1 : cycle - start - .58 + done * 2.204
+    const flash = clamp(landed / .21)
+    const land = Math.sin(Math.PI * clamp(landed / .16))
+    const height = 49 * jump
+    const green = (flight === 1 && cycle < 1.98) || (jump === 0 && done > .05 + i * .09)
+    c.save()
+    c.globalAlpha = 1 - merge
     oval(c, x, 90, 22, 22, gradient(c.createLinearGradient(0, 68, 0, 112), '#b7c2d8', '#f8fbff'), '#fff', 2)
     oval(c, x, 102, 16 - height * .12, 5, '#27376131')
-    c.save()
+    if (flash > 0 && flash < 1) {
+      c.globalAlpha *= 1 - flash
+      const radius = 17 + 16 * ease(flash)
+      oval(c, x, 90, radius, radius, null, '#41d8a9', 2)
+      for (let j = 0; j < 5; j++) {
+        const angle = -.6 - j * .48
+        const r = 1.8 * Math.sin(flash * Math.PI)
+        oval(c, x + radius * Math.cos(angle), 90 + radius * Math.sin(angle), r, r, '#0caa80')
+      }
+    }
+    c.globalAlpha = 1 - clamp((merge - .55) / .45)
     c.translate(x, 90 - height + land * 3)
     const stretch = 1 + height * .003 - land * .22
     c.scale(1 / stretch, stretch)
     ball(c, 0, 0, 19, green ? '#55e6ae' : '#61a5ff', green ? '#0b996e' : '#244fe5')
     path(c, 'M-13 8 Q0 21 14 6 Q4 25 -13 8', '#ffffff70')
     c.restore()
+  }
+
+  if (merge === 0) return
+  const fill = clamp((merge - .25) / .75)
+  const radius = 19 + 22 * fill + 2 * Math.sin(Math.PI * clamp((done - .64) * 4))
+  c.globalAlpha = fill
+  oval(c, 150, 90, radius, radius, gradient(c.createLinearGradient(0, 48, 0, 132), '#68e6b4', '#31c992', '#12916d'))
+  c.globalAlpha = 1
+  const check = ease((done - .67) / .29)
+  if (check > 0) {
+    c.lineCap = c.lineJoin = 'round'
+    c.lineWidth = 6
+    c.strokeStyle = '#fff'
+    c.setLineDash([62 * check, 62])
+    c.stroke(new Path2D('M130 90 L143 103 L170 76'))
   }
 }
 
@@ -393,9 +293,11 @@ function cassette(c, time, done, progress) {
   box(c, 25, 43, 250, 96, 15, '#18171f', '#91857a', 2)
   for (const side of [-1, 1]) {
     c.save()
-    c.translate(150 + side * 63, 91)
+    c.translate(150 + side * (progress == null ? 63 : 84), 91)
+    if (progress != null) c.scale(.84, .84)
     oval(c, 0, 0, 40, 40, '#25232b', '#978d88')
-    const spool = 29 + 10 * (side < 0 ? 1 - value : value)
+    const amount = side < 0 ? 1 - value : value
+    const spool = progress == null ? 29 + 10 * amount : Math.sqrt(25 ** 2 + (39 ** 2 - 25 ** 2) * amount)
     oval(c, 0, 0, spool, spool, '#694836', '#a2775b')
     c.rotate(time * 5 + side * Math.sin(time * 2) * .5)
     oval(c, 0, 0, 25, 25, '#f2e6d6')
@@ -408,10 +310,25 @@ function cassette(c, time, done, progress) {
     c.restore()
   }
   path(c, 'M78 44 H137 L88 138 H33Z', '#ffffff13')
-  box(c, 137, 64, 26, 54, 7, '#0f0c10', '#8c796e')
-  for (let i = 0; i < 3; i++) {
-    const on = done > .4 || i <= Math.floor(time * 6) % 3
-    box(c, 142, 101 - 15 * i, 16, 11, 3, on ? '#ff882d' : '#584c46')
+  if (progress == null) {
+    box(c, 137, 64, 26, 54, 7, '#0f0c10', '#8c796e')
+    for (let i = 0; i < 3; i++) {
+      const on = done > .4 || i <= Math.floor(time * 6) % 3
+      box(c, 142, 101 - 15 * i, 16, 11, 3, on ? '#ff882d' : '#584c46')
+    }
+  } else {
+    // The amber counter and the tape transport share one position.
+    box(c, 105, 61, 90, 60, 7, '#100f11', '#79675a', 2)
+    c.save()
+    c.shadowColor = '#fa6426'
+    c.shadowBlur = 6
+    readout(c, value, 150, 82, 32, 81, '#ffce83')
+    c.restore()
+    for (let i = 0; i < 10; i++) {
+      box(c, 111 + i * 8, 104, 6, 9, 1, i + 1 <= value * 10 ? '#ff8e37' : '#4c332b')
+    }
+    c.fillStyle = '#715d52'
+    for (let i = 0; i <= 20; i++) c.fillRect(47 + i * 10.2, 146, 2, i % 5 === 0 ? 8 : 4)
   }
   box(c, 48, 157, 204, 7, 3, '#81756a')
   const length = 204 * value
@@ -517,6 +434,11 @@ function bloom(c, time, done, progress) {
 }
 
 export const loadingArt = {
+  orbit: { draw: orbit, measured: true },
+  coffee: { draw: coffee, measured: true },
+  hourglass: { draw: hourglass, measured: true },
+  train: { draw: train, width: 300, measured: true },
+  camera: { draw: camera, measured: true },
   bounce: { draw: bounce, width: 300, height: 150 },
   glow: { draw: glow, measured: true },
   jelly: { draw: jelly },
